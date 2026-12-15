@@ -9,7 +9,7 @@
 A modern, minimalist, fully responsive **frontend-only** luxury furniture e-commerce web application built exclusively with **React.js + Vite**. Designed with a Scandinavian editorial aesthetic, dynamic product customization, persistent `LocalStorage` state, simulated multi-gateway checkout, interactive order tracking, and a full frontend Admin Dashboard.
 
 ---
-
+## Live Link:https://rakibhjoy.github.io/NORDHAVN-Scandinavian-Contemporary-Furniture-E-commerce-Frontend-/
 ## Screenshots
 
 ### 1. Editorial Homepage & Mega Menu
