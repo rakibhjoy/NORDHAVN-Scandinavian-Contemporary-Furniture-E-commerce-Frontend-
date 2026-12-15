@@ -18,8 +18,8 @@ export default {
         border: '#E6E2DA',
       },
       fontFamily: {
-        serif: ['"Playfair Display"', 'Georgia', 'serif'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['"Averia Serif Libre"', 'Georgia', 'serif'],
+        sans: ['"Helvetica Now Display"', 'Helvetica', 'Arial', 'sans-serif'],
       },
       boxShadow: {
         'soft': '0 10px 30px -10px rgba(36, 36, 36, 0.08)',

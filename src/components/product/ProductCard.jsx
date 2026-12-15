@@ -160,60 +160,45 @@ export default function ProductCard({ product, view = 'grid' }) {
           )}
         </Link>
 
-        {/* Badges */}
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none">
-          {discountPct > 0 && (
-            <span className="bg-secondary text-white text-[10px] font-medium uppercase tracking-widest px-2.5 py-1">
-              -{discountPct}%
-            </span>
-          )}
-          {product.isNewArrival && (
-            <span className="bg-accent text-white text-[10px] font-medium uppercase tracking-widest px-2.5 py-1">
-              New
-            </span>
-          )}
-          {product.madeToOrder && (
-            <span className="bg-white/95 text-secondary text-[10px] font-medium uppercase tracking-wider px-2.5 py-1">
-              Made to Order
-            </span>
-          )}
-        </div>
+        {/* Single Clean Badge */}
+        {(discountPct > 0 || product.isNewArrival) && (
+          <div className="absolute top-2.5 left-2.5 pointer-events-none">
+            {discountPct > 0 ? (
+              <span className="bg-secondary text-white text-[9px] sm:text-[10px] font-medium uppercase tracking-widest px-2 py-0.5 sm:px-2.5 sm:py-1">
+                -{discountPct}%
+              </span>
+            ) : (
+              <span className="bg-accent text-white text-[9px] sm:text-[10px] font-medium uppercase tracking-widest px-2 py-0.5 sm:px-2.5 sm:py-1">
+                New
+              </span>
+            )}
+          </div>
+        )}
 
-        {/* Floating Quick Actions */}
-        <div className="absolute top-3 right-3 flex flex-col gap-2">
+        {/* Minimal Floating Action (Wishlist only on mobile, Quick View on desktop hover) */}
+        <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
           <button
             onClick={() => toggleWishlist(product.id)}
             aria-label="Toggle wishlist"
-            className={`w-9 h-9 rounded-full flex items-center justify-center shadow-sm transition-all ${
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shadow-sm transition-all ${
               isWishlisted
                 ? 'bg-rose-50 text-rose-600'
                 : 'bg-white/90 text-secondary hover:bg-secondary hover:text-white'
             }`}
           >
-            <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
+            <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isWishlisted ? 'fill-current' : ''}`} />
           </button>
           <button
             onClick={() => setQuickViewProduct(product)}
             aria-label="Quick view"
-            className="w-9 h-9 rounded-full bg-white/90 text-secondary flex items-center justify-center shadow-sm opacity-100 lg:opacity-0 lg:translate-y-1 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 transition-all hover:bg-secondary hover:text-white"
+            className="hidden lg:flex w-9 h-9 rounded-full bg-white/90 text-secondary items-center justify-center shadow-sm opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all hover:bg-secondary hover:text-white"
           >
             <Eye className="w-4 h-4" />
           </button>
-          <button
-            onClick={() => toggleCompare(product.id)}
-            aria-label="Compare product"
-            className={`w-9 h-9 rounded-full flex items-center justify-center shadow-sm opacity-100 lg:opacity-0 lg:translate-y-1 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 transition-all ${
-              isCompared
-                ? 'bg-accent text-white'
-                : 'bg-white/90 text-secondary hover:bg-secondary hover:text-white'
-            }`}
-          >
-            <GitCompare className="w-4 h-4" />
-          </button>
         </div>
 
-        {/* Quick Add Bar */}
-        <div className="absolute inset-x-3 bottom-3 opacity-100 lg:opacity-0 lg:translate-y-2 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 transition-all duration-300">
+        {/* Quick Add Bar (Desktop Hover Only — keeps mobile cards clean) */}
+        <div className="hidden lg:block absolute inset-x-3 bottom-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
           <button
             onClick={() => addToCart(product, 1)}
             className="w-full bg-secondary/95 backdrop-blur-sm text-white py-2.5 text-xs uppercase tracking-[0.16em] font-medium hover:bg-accent transition-colors flex items-center justify-center gap-2"
@@ -224,56 +209,25 @@ export default function ProductCard({ product, view = 'grid' }) {
         </div>
       </div>
 
-      <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between">
+      <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between">
         <div>
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-[10px] uppercase tracking-[0.18em] text-muted font-medium">
-              {product.brand}
-            </span>
-            <span className="inline-flex items-center gap-1 text-[11px] text-muted">
-              <Star className="w-3 h-3 fill-accent text-accent" />
-              {product.rating}
-            </span>
-          </div>
-
+          <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.16em] text-muted font-medium block truncate">
+            {product.brand}
+          </span>
           <Link to={`/product/${product.slug}`}>
-            <h3 className="font-serif text-base sm:text-lg text-secondary leading-snug hover:text-accent transition-colors line-clamp-1">
+            <h3 className="font-serif text-sm sm:text-base text-secondary leading-snug hover:text-accent transition-colors line-clamp-1 mt-0.5">
               {product.name}
             </h3>
           </Link>
-
-          {/* Swatches */}
-          {product.variations?.colors?.length > 0 && (
-            <div className="flex items-center gap-1.5 mt-2.5">
-              {product.variations.colors.slice(0, 4).map((c) => (
-                <span
-                  key={c.name}
-                  title={c.name}
-                  className="w-3.5 h-3.5 rounded-full border border-black/15"
-                  style={{ backgroundColor: c.hex }}
-                />
-              ))}
-              {product.variations.colors.length > 4 && (
-                <span className="text-[10px] text-muted">+{product.variations.colors.length - 4}</span>
-              )}
-            </div>
-          )}
         </div>
 
-        <div className="mt-4 pt-3 border-t border-border/60 flex items-baseline justify-between gap-2">
-          <div className="flex items-baseline gap-2">
-            <span className="text-sm sm:text-base font-semibold text-secondary">
-              {formatPrice(product.discountPrice || product.price)}
-            </span>
-            {product.discountPrice && (
-              <span className="text-xs text-muted line-through">
-                {formatPrice(product.price)}
-              </span>
-            )}
-          </div>
-          {product.startingPrice && product.startingPrice < (product.discountPrice || product.price) && (
-            <span className="text-[10px] text-muted">
-              From {formatPrice(product.startingPrice)}
+        <div className="mt-2.5 pt-2 border-t border-border/60 flex items-baseline gap-2">
+          <span className="text-sm sm:text-base font-semibold text-secondary">
+            {formatPrice(product.discountPrice || product.price)}
+          </span>
+          {product.discountPrice && (
+            <span className="text-[11px] sm:text-xs text-muted line-through">
+              {formatPrice(product.price)}
             </span>
           )}
         </div>

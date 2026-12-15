@@ -18,13 +18,13 @@ export default function Footer() {
     <footer className="bg-secondary text-white/80 no-print">
       {/* Newsletter Strip */}
       <div className="border-b border-white/10">
-        <div className="container-editorial py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="container-editorial py-9 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-6">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-accent-light font-semibold mb-2">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-accent-light font-semibold mb-1">
               The Nordhavn Journal
             </p>
             <h3 className="font-serif text-2xl sm:text-3xl text-white">
-              Receive private archive invitations & 10% off your first order.
+              Private archive invitations & 10% off your first order.
             </h3>
           </div>
           <form onSubmit={handleSubmit} className="lg:col-span-6 flex flex-col sm:flex-row gap-3">
@@ -47,7 +47,7 @@ export default function Footer() {
       </div>
 
       {/* Links Grid */}
-      <div className="container-editorial py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+      <div className="container-editorial py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-4 space-y-4">
           <Link to="/" className="inline-block">
             <span className="font-serif text-2xl tracking-[0.22em] text-white font-semibold">

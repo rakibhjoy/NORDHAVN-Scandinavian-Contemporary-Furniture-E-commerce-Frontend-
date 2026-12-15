@@ -170,6 +170,20 @@ export default function AdminDashboardPage() {
 
   const handleSaveProduct = (e) => {
     e.preventDefault();
+    const numericPrice = Number(prodForm.price);
+    const numericDiscount = prodForm.discountPrice ? Number(prodForm.discountPrice) : null;
+    const numericStock = Number(prodForm.stock);
+
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+      return;
+    }
+    if (numericDiscount !== null && (numericDiscount < 0 || numericDiscount >= numericPrice)) {
+      return;
+    }
+    if (!Number.isFinite(numericStock) || numericStock < 0) {
+      return;
+    }
+
     const isNew = editingProduct === 'new';
     const base = isNew ? {} : editingProduct;
     const slug = prodForm.name
@@ -866,6 +880,7 @@ export default function AdminDashboardPage() {
                 <label className="block text-xs font-medium mb-1">Regular Price ($)</label>
                 <input
                   type="number"
+                  min={1}
                   required
                   value={prodForm.price}
                   onChange={(e) => setProdForm({ ...prodForm, price: e.target.value })}
@@ -876,6 +891,7 @@ export default function AdminDashboardPage() {
                 <label className="block text-xs font-medium mb-1">Discounted Price ($) (Optional)</label>
                 <input
                   type="number"
+                  min={0}
                   value={prodForm.discountPrice}
                   onChange={(e) => setProdForm({ ...prodForm, discountPrice: e.target.value })}
                   className="input-editorial"
@@ -885,6 +901,7 @@ export default function AdminDashboardPage() {
                 <label className="block text-xs font-medium mb-1">Inventory Stock</label>
                 <input
                   type="number"
+                  min={0}
                   required
                   value={prodForm.stock}
                   onChange={(e) => setProdForm({ ...prodForm, stock: e.target.value })}
@@ -1005,4 +1022,11 @@ export default function AdminDashboardPage() {
               <button onClick={() => window.print()} className="btn-primary py-2.5 text-xs uppercase tracking-wider">
                 <Printer className="w-4 h-4" /> Print Invoice
               </button>
- 
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+

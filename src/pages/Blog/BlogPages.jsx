@@ -59,7 +59,19 @@ export function BlogListPage() {
 export function BlogDetailPage() {
   const { slug } = useParams();
   const { blogPosts } = useStore();
-  const post = blogPosts.find((p) => p.slug === slug) || blogPosts[0];
+  const post = blogPosts.find((p) => p.slug === slug);
+
+  if (!post) {
+    return (
+      <div className="container-editorial py-20 text-center max-w-xl">
+        <p className="eyebrow mb-2">404 · Journal</p>
+        <h1 className="font-serif text-3xl text-secondary">Article Not Found</h1>
+        <Link to="/blog" className="btn-primary mt-6 text-xs uppercase tracking-widest">
+          Back to Journal
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <article className="container-editorial py-12 pb-24 max-w-4xl">

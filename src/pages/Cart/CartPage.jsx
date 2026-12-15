@@ -41,7 +41,7 @@ export default function CartPage() {
   };
 
   return (
-    <div className="container-editorial py-12 pb-24">
+    <div className="container-editorial py-8 pb-16">
       <h1 className="font-serif text-3xl sm:text-5xl text-secondary mb-2">Shopping Bag</h1>
       <p className="text-sm text-muted mb-8">
         Review your customized furniture pieces, apply atelier codes, and estimate delivery.
@@ -235,9 +235,23 @@ export default function CartPage() {
                   <p className="text-xs text-rose-600">{summary.couponError}</p>
                 )}
                 {summary.appliedCoupon && (
-                  <p className="text-xs text-emerald-700 font-medium">
-                    Applied: {summary.appliedCoupon.code} ({summary.appliedCoupon.description})
-                  </p>
+                  <div className="flex items-center justify-between gap-2 text-xs text-emerald-700 font-medium bg-emerald-50 border border-emerald-200 px-3 py-2">
+                    <span>
+                      Applied: {summary.appliedCoupon.code} ({summary.appliedCoupon.description})
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Remove coupon"
+                      onClick={() => {
+                        setAppliedCouponCode('');
+                        setCouponInput('');
+                        showToast('Coupon removed', 'info');
+                      }}
+                      className="text-rose-600 hover:underline font-semibold shrink-0"
+                    >
+                      Remove
+                    </button>
+                  </div>
                 )}
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {coupons

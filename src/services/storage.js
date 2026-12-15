@@ -7,11 +7,22 @@ export const storage = {
     try {
       const raw = window.localStorage.getItem(PREFIX + key);
       if (raw === null) return fallback;
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      return parsed === null || parsed === undefined ? fallback : parsed;
     } catch (err) {
       console.warn(`Storage read error for "${key}":`, err);
       return fallback;
     }
+  },
+
+  getArray(key, fallback = []) {
+    const val = this.get(key, fallback);
+    return Array.isArray(val) ? val : fallback;
+  },
+
+  getObject(key, fallback = {}) {
+    const val = this.get(key, fallback);
+    return val && typeof val === 'object' && !Array.isArray(val) ? val : fallback;
   },
 
   set(key, value) {
@@ -52,4 +63,3 @@ export const STORAGE_KEYS = {
   NEWSLETTER: 'newsletter_subscribers',
   RETURNS: 'return_requests',
 };
-

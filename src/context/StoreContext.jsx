@@ -35,33 +35,38 @@ const DEFAULT_DEMO_USER = {
 };
 
 export function StoreProvider({ children }) {
-  // Core catalog & admin-managed state
-  const [products, setProducts] = useState(() => storage.get(STORAGE_KEYS.PRODUCTS, productsData));
+  // Core catalog & admin-managed state (validated against corrupted LocalStorage shapes)
+  const [products, setProducts] = useState(() => storage.getArray(STORAGE_KEYS.PRODUCTS, productsData));
   const [categories, setCategories] = useState(categoriesData);
-  const [coupons, setCoupons] = useState(() => storage.get(STORAGE_KEYS.COUPONS, couponsData));
-  const [reviews, setReviews] = useState(() => storage.get(STORAGE_KEYS.REVIEWS, reviewsData));
-  const [banners, setBanners] = useState(() => storage.get(STORAGE_KEYS.BANNERS, bannersData));
-  const [blogPosts, setBlogPosts] = useState(() => storage.get(STORAGE_KEYS.BLOG, blogData));
-  const [settings, setSettings] = useState(() => storage.get(STORAGE_KEYS.SETTINGS, defaultStoreSettings));
+  const [coupons, setCoupons] = useState(() => storage.getArray(STORAGE_KEYS.COUPONS, couponsData));
+  const [reviews, setReviews] = useState(() => storage.getArray(STORAGE_KEYS.REVIEWS, reviewsData));
+  const [banners, setBanners] = useState(() => storage.getArray(STORAGE_KEYS.BANNERS, bannersData));
+  const [blogPosts, setBlogPosts] = useState(() => storage.getArray(STORAGE_KEYS.BLOG, blogData));
+  const [settings, setSettings] = useState(() => ({
+    ...defaultStoreSettings,
+    ...storage.getObject(STORAGE_KEYS.SETTINGS, defaultStoreSettings),
+  }));
 
   // Customer shopping state
-  const [cart, setCart] = useState(() => storage.get(STORAGE_KEYS.CART, []));
-  const [wishlist, setWishlist] = useState(() => storage.get(STORAGE_KEYS.WISHLIST, ['prod-1', 'prod-5']));
-  const [compareIds, setCompareIds] = useState(() => storage.get(STORAGE_KEYS.COMPARE, []));
-  const [recentlyViewed, setRecentlyViewed] = useState(() => storage.get(STORAGE_KEYS.RECENTLY_VIEWED, ['prod-1', 'prod-3', 'prod-7']));
+  const [cart, setCart] = useState(() => storage.getArray(STORAGE_KEYS.CART, []));
+  const [wishlist, setWishlist] = useState(() => storage.getArray(STORAGE_KEYS.WISHLIST, ['prod-1', 'prod-5']));
+  const [compareIds, setCompareIds] = useState(() => storage.getArray(STORAGE_KEYS.COMPARE, []));
+  const [recentlyViewed, setRecentlyViewed] = useState(() =>
+    storage.getArray(STORAGE_KEYS.RECENTLY_VIEWED, ['prod-1', 'prod-3', 'prod-7'])
+  );
   const [appliedCouponCode, setAppliedCouponCode] = useState('');
 
   // Demo auth & orders
   const [usersDb, setUsersDb] = useState(() =>
-    storage.get(STORAGE_KEYS.USERS, [{ ...DEFAULT_DEMO_USER, password: 'password123' }])
+    storage.getArray(STORAGE_KEYS.USERS, [{ ...DEFAULT_DEMO_USER, password: 'password123' }])
   );
   const [currentUser, setCurrentUser] = useState(() => storage.get(STORAGE_KEYS.USER, null));
-  const [orders, setOrders] = useState(() => storage.get(STORAGE_KEYS.ORDERS, demoOrdersData));
-  const [returnRequests, setReturnRequests] = useState(() => storage.get(STORAGE_KEYS.RETURNS, []));
-  const [customRequests, setCustomRequests] = useState(() => storage.get(STORAGE_KEYS.CUSTOM_REQUESTS, []));
-  const [consultations, setConsultations] = useState(() => storage.get(STORAGE_KEYS.CONSULTATIONS, []));
+  const [orders, setOrders] = useState(() => storage.getArray(STORAGE_KEYS.ORDERS, demoOrdersData));
+  const [returnRequests, setReturnRequests] = useState(() => storage.getArray(STORAGE_KEYS.RETURNS, []));
+  const [customRequests, setCustomRequests] = useState(() => storage.getArray(STORAGE_KEYS.CUSTOM_REQUESTS, []));
+  const [consultations, setConsultations] = useState(() => storage.getArray(STORAGE_KEYS.CONSULTATIONS, []));
   const [newsletterSubscribers, setNewsletterSubscribers] = useState(() =>
-    storage.get(STORAGE_KEYS.NEWSLETTER, [])
+    storage.getArray(STORAGE_KEYS.NEWSLETTER, [])
   );
 
   // UI overlays
@@ -100,9 +105,25 @@ export function StoreProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Cart actions
+  // Cart actions with stock validation & variation collision merging
   const addToCart = useCallback(
     (product, quantity = 1, customSelections = null, openDrawer = true) => {
+      const safeQty = Math.floor(Number(quantity));
+      if (!product || !Number.isFinite(safeQty) || safeQty <= 0) {
+        showToast('Please select a valid quantity.', 'error');
+        return;
+      }
+      if (!product.inStock && !product.madeToOrder) {
+        showToast(`"${product.name}" is currently out of stock.`, 'error');
+        return;
+      }
+
+      const maxAllowed = product.madeToOrder ? 99 : Math.max(0, Number(product.stock) || 0);
+      if (!product.madeToOrder && maxAllowed === 0) {
+        showToast(`"${product.name}" is currently out of stock.`, 'error');
+        return;
+      }
+
       const selections = customSelections || {
         material: product.variations?.materials?.[0]?.name || '',
         fabric: product.variations?.fabrics?.[0]?.name || '',
@@ -113,15 +134,18 @@ export function StoreProvider({ children }) {
       const unitPrice = calculateCustomizedPrice(product, selections);
       const variantKey = `${product.id}__${selections.material}__${selections.fabric}__${selections.color}__${selections.size}`;
 
+      let capped = false;
       setCart((prev) => {
         const existing = prev.find((item) => item.variantKey === variantKey);
         if (existing) {
+          const nextQty = Math.min(maxAllowed, existing.quantity + safeQty);
+          if (existing.quantity + safeQty > maxAllowed) capped = true;
           return prev.map((item) =>
-            item.variantKey === variantKey
-              ? { ...item, quantity: item.quantity + quantity }
-              : item
+            item.variantKey === variantKey ? { ...item, quantity: nextQty } : item
           );
         }
+        const initialQty = Math.min(maxAllowed, safeQty);
+        if (safeQty > maxAllowed) capped = true;
         return [
           ...prev,
           {
@@ -132,13 +156,17 @@ export function StoreProvider({ children }) {
             name: product.name,
             image: product.images[0],
             unitPrice,
-            quantity,
+            quantity: initialQty,
             selections,
           },
         ];
       });
 
-      showToast(`Added "${product.name}" to your bag`);
+      if (capped) {
+        showToast(`Adjusted to maximum available stock (${maxAllowed}) for "${product.name}".`, 'info');
+      } else {
+        showToast(`Added "${product.name}" to your bag`);
+      }
       if (openDrawer) setCartDrawerOpen(true);
     },
     [showToast]
@@ -148,28 +176,62 @@ export function StoreProvider({ children }) {
     setCart((prev) => prev.filter((item) => item.variantKey !== variantKey));
   }, []);
 
-  const updateCartQuantity = useCallback((variantKey, quantity) => {
-    if (quantity <= 0) {
-      setCart((prev) => prev.filter((item) => item.variantKey !== variantKey));
-      return;
-    }
-    setCart((prev) =>
-      prev.map((item) => (item.variantKey === variantKey ? { ...item, quantity } : item))
-    );
-  }, []);
+  const updateCartQuantity = useCallback(
+    (variantKey, quantity) => {
+      const safeQty = Math.floor(Number(quantity));
+      if (!Number.isFinite(safeQty)) return;
+      if (safeQty <= 0) {
+        setCart((prev) => prev.filter((item) => item.variantKey !== variantKey));
+        return;
+      }
+      setCart((prev) =>
+        prev.map((item) => {
+          if (item.variantKey !== variantKey) return item;
+          const product = products.find((p) => p.id === item.productId);
+          const maxAllowed =
+            !product || product.madeToOrder ? 99 : Math.max(1, Number(product.stock) || 1);
+          if (safeQty > maxAllowed) {
+            showToast(`Only ${maxAllowed} available in stock for "${item.name}".`, 'info');
+          }
+          return { ...item, quantity: Math.min(maxAllowed, safeQty) };
+        })
+      );
+    },
+    [products, showToast]
+  );
 
   const updateCartItemVariation = useCallback(
     (oldVariantKey, newSelections) => {
-      setCart((prev) =>
-        prev.map((item) => {
-          if (item.variantKey !== oldVariantKey) return item;
-          const product = products.find((p) => p.id === item.productId);
-          if (!product) return item;
-          const unitPrice = calculateCustomizedPrice(product, newSelections);
-          const newKey = `${product.id}__${newSelections.material}__${newSelections.fabric}__${newSelections.color}__${newSelections.size}`;
-          return { ...item, variantKey: newKey, selections: newSelections, unitPrice };
-        })
-      );
+      setCart((prev) => {
+        const targetItem = prev.find((i) => i.variantKey === oldVariantKey);
+        if (!targetItem) return prev;
+        const product = products.find((p) => p.id === targetItem.productId);
+        if (!product) return prev;
+
+        const unitPrice = calculateCustomizedPrice(product, newSelections);
+        const newKey = `${product.id}__${newSelections.material}__${newSelections.fabric}__${newSelections.color}__${newSelections.size}`;
+        const maxAllowed = product.madeToOrder ? 99 : Math.max(1, Number(product.stock) || 1);
+
+        // Merge if another cart row already has the exact new variantKey
+        const existingMatch = prev.find(
+          (i) => i.variantKey === newKey && i.variantKey !== oldVariantKey
+        );
+        if (existingMatch) {
+          return prev
+            .filter((i) => i.variantKey !== oldVariantKey)
+            .map((i) =>
+              i.variantKey === newKey
+                ? { ...i, quantity: Math.min(maxAllowed, i.quantity + targetItem.quantity) }
+                : i
+            );
+        }
+
+        return prev.map((item) =>
+          item.variantKey === oldVariantKey
+            ? { ...item, variantKey: newKey, selections: newSelections, unitPrice }
+            : item
+        );
+      });
       showToast('Updated item configuration');
     },
     [products, showToast]
@@ -192,8 +254,12 @@ export function StoreProvider({ children }) {
       let couponError = '';
 
       if (code) {
+        const isExpired =
+          coupon?.expiresAt && new Date(`${coupon.expiresAt}T23:59:59Z`) < new Date();
         if (!coupon) {
-          couponError = 'Invalid or expired coupon code.';
+          couponError = 'Invalid or inactive coupon code.';
+        } else if (isExpired) {
+          couponError = `Coupon ${coupon.code} has expired.`;
         } else if (subtotal < coupon.minOrder) {
           couponError = `Minimum order of $${coupon.minOrder} required for ${coupon.code}.`;
         } else {

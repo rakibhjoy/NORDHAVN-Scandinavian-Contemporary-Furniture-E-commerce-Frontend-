@@ -355,9 +355,9 @@ export default function ShopPage() {
   );
 
   return (
-    <div className="pb-20">
+    <div className="pb-14">
       {/* Page Banner */}
-      <div className="bg-white border-b border-border py-12">
+      <div className="bg-white border-b border-border py-8">
         <div className="container-editorial">
           <div className="flex items-center gap-2 text-xs text-muted mb-3">
             <Link to="/" className="hover:text-secondary">Home</Link>
@@ -382,7 +382,7 @@ export default function ShopPage() {
       </div>
 
       {/* Main Content */}
-      <div className="container-editorial pt-10">
+      <div className="container-editorial pt-7">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Desktop Sidebar Filters */}
           <aside className="hidden lg:block lg:col-span-3">
@@ -508,7 +508,7 @@ export default function ShopPage() {
               <div
                 className={
                   viewMode === 'grid'
-                    ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6'
+                    ? 'grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6'
                     : 'flex flex-col gap-5'
                 }
               >

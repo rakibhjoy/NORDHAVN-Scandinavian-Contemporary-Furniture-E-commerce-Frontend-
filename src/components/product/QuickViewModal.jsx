@@ -23,6 +23,15 @@ export default function QuickViewModal() {
     }
   }, [quickViewProduct]);
 
+  useEffect(() => {
+    if (!quickViewProduct) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setQuickViewProduct(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [quickViewProduct, setQuickViewProduct]);
+
   if (!quickViewProduct) return null;
 
   const dynamicPrice = calculateCustomizedPrice(quickViewProduct, selections);
@@ -32,6 +41,9 @@ export default function QuickViewModal() {
     <AnimatePresence>
       <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Quick view ${quickViewProduct.name}`}
           initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 12 }}

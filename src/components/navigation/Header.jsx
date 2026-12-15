@@ -146,6 +146,17 @@ export default function Header() {
     }
   }, [searchOpen]);
 
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
+
   const searchResults = searchQuery.trim()
     ? products
         .filter(
@@ -167,6 +178,7 @@ export default function Header() {
   };
 
   return (
+    <>
     <header
       className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-border/80 no-print"
       onMouseLeave={() => setActiveMega(null)}
@@ -453,105 +465,110 @@ export default function Header() {
           </motion.div>
         )}
       </AnimatePresence>
+    </header>
 
-      {/* Mobile Navigation Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <div className="fixed inset-0 z-[95] lg:hidden flex">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 bg-black/50"
-            />
-            <motion.div
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'tween', duration: 0.25 }}
-              className="relative z-10 w-[85%] max-w-xs bg-white h-full overflow-y-auto flex flex-col"
-            >
-              <div className="px-5 py-4 border-b border-border flex items-center justify-between">
-                <span className="font-serif text-lg tracking-[0.2em] font-semibold text-secondary">
-                  NORDHAVN
-                </span>
-                <button
-                  onClick={() => setMobileOpen(false)}
-                  className="p-1.5 text-muted hover:text-secondary"
-                  aria-label="Close mobile menu"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+    {/* Mobile Navigation Drawer (rendered outside header so backdrop-filter does not clip fixed positioning) */}
+    <AnimatePresence>
+      {mobileOpen && (
+        <div className="fixed inset-0 z-[100] lg:hidden flex">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 bg-black/55"
+          />
+          <motion.div
+            initial={{ x: '-100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '-100%' }}
+            transition={{ type: 'tween', duration: 0.25 }}
+            className="relative z-10 w-[85%] max-w-xs bg-white h-full overflow-y-auto flex flex-col shadow-elevated"
+          >
+            <div className="px-5 py-4 border-b border-border flex items-center justify-between sticky top-0 bg-white z-10">
+              <Link
+                to="/"
+                onClick={() => setMobileOpen(false)}
+                className="font-serif text-lg tracking-[0.2em] font-semibold text-secondary"
+              >
+                NORDHAVN
+              </Link>
+              <button
+                onClick={() => setMobileOpen(false)}
+                className="p-2 text-muted hover:text-secondary"
+                aria-label="Close mobile menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-6 flex-1">
+              <div className="space-y-1">
+                <p className="eyebrow mb-2">Navigation</p>
+                {NAV_ITEMS.map((item) => (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    onClick={() => setMobileOpen(false)}
+                    className="block text-base font-medium text-secondary hover:text-accent py-2 border-b border-border/40 last:border-0"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
               </div>
 
-              <div className="p-5 space-y-6 flex-1">
-                <div className="space-y-3">
-                  <p className="eyebrow">Navigation</p>
-                  {NAV_ITEMS.map((item) => (
+              <div className="space-y-2.5 pt-4 border-t border-border">
+                <p className="eyebrow">All Categories</p>
+                <div className="grid grid-cols-1 gap-2">
+                  {categories.map((cat) => (
                     <Link
-                      key={item.label}
-                      to={item.to}
+                      key={cat.id}
+                      to={`/category/${cat.slug}`}
                       onClick={() => setMobileOpen(false)}
-                      className="block text-base font-medium text-secondary hover:text-accent py-1"
+                      className="text-sm text-muted hover:text-secondary py-0.5"
                     >
-                      {item.label}
+                      {cat.name}
                     </Link>
                   ))}
                 </div>
-
-                <div className="space-y-2.5 pt-4 border-t border-border">
-                  <p className="eyebrow">All Categories</p>
-                  <div className="grid grid-cols-1 gap-2">
-                    {categories.map((cat) => (
-                      <Link
-                        key={cat.id}
-                        to={`/category/${cat.slug}`}
-                        onClick={() => setMobileOpen(false)}
-                        className="text-sm text-muted hover:text-secondary"
-                      >
-                        {cat.name}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-2.5 pt-4 border-t border-border text-sm">
-                  <Link
-                    to="/custom-furniture"
-                    onClick={() => setMobileOpen(false)}
-                    className="block text-secondary hover:text-accent"
-                  >
-                    Custom Furniture Atelier
-                  </Link>
-                  <Link
-                    to="/consultation"
-                    onClick={() => setMobileOpen(false)}
-                    className="block text-secondary hover:text-accent"
-                  >
-                    Book a Design Consultation
-                  </Link>
-                  <Link
-                    to="/track-order"
-                    onClick={() => setMobileOpen(false)}
-                    className="block text-secondary hover:text-accent"
-                  >
-                    Track Order
-                  </Link>
-                  <Link
-                    to="/admin"
-                    onClick={() => setMobileOpen(false)}
-                    className="block text-accent font-medium"
-                  >
-                    Admin Dashboard (Demo)
-                  </Link>
-                </div>
               </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-    </header>
+
+              <div className="space-y-2.5 pt-4 border-t border-border text-sm pb-8">
+                <Link
+                  to="/custom-furniture"
+                  onClick={() => setMobileOpen(false)}
+                  className="block text-secondary hover:text-accent py-1"
+                >
+                  Custom Furniture Atelier
+                </Link>
+                <Link
+                  to="/consultation"
+                  onClick={() => setMobileOpen(false)}
+                  className="block text-secondary hover:text-accent py-1"
+                >
+                  Book a Design Consultation
+                </Link>
+                <Link
+                  to="/track-order"
+                  onClick={() => setMobileOpen(false)}
+                  className="block text-secondary hover:text-accent py-1"
+                >
+                  Track Order
+                </Link>
+                <Link
+                  to="/admin"
+                  onClick={() => setMobileOpen(false)}
+                  className="block text-accent font-medium py-1"
+                >
+                  Admin Dashboard (Demo)
+                </Link>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+    </>
   );
 }
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Minus, Plus, Trash2, ShoppingBag, Truck, ArrowRight } from 'lucide-react';
@@ -16,6 +16,15 @@ export default function CartDrawer() {
     computeCartSummary,
     settings,
   } = useStore();
+
+  useEffect(() => {
+    if (!cartDrawerOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setCartDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [cartDrawerOpen, setCartDrawerOpen]);
 
   const summary = computeCartSummary('Standard Delivery');
   const progressPct = Math.min(
@@ -36,6 +45,9 @@ export default function CartDrawer() {
           />
 
           <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Shopping Bag"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}

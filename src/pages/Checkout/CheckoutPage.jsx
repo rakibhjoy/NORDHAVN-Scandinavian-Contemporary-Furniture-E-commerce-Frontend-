@@ -56,12 +56,27 @@ export default function CheckoutPage() {
   const [deliveryMethod, setDeliveryMethod] = useState('White-Glove Assembly');
   const [paymentMethod, setPaymentMethod] = useState('Cash on Delivery');
   const [confirmedOrder, setConfirmedOrder] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [validationError, setValidationError] = useState('');
 
   const summary = computeCartSummary(deliveryMethod, appliedCouponCode);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (cart.length === 0) return;
+    if (cart.length === 0 || isSubmitting) return;
+    setValidationError('');
+
+    const cleanPhone = form.phone.replace(/[\s\-()]/g, '');
+    if (cleanPhone.length < 7 || !/^\+?\d+$/.test(cleanPhone)) {
+      setValidationError('Please enter a valid phone number (at least 7 digits).');
+      return;
+    }
+    if (form.postcode.trim().length < 3) {
+      setValidationError('Please enter a valid postcode.');
+      return;
+    }
+
+    setIsSubmitting(true);
     const order = placeOrder({
       customer: form,
       deliveryMethod,
@@ -69,6 +84,7 @@ export default function CheckoutPage() {
       couponCode: appliedCouponCode,
     });
     setConfirmedOrder(order);
+    setIsSubmitting(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -175,7 +191,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="container-editorial py-12 pb-24">
+    <div className="container-editorial py-8 pb-16">
       <div className="mb-8">
         <p className="eyebrow mb-1">Simulated Frontend Checkout</p>
         <h1 className="font-serif text-3xl sm:text-5xl text-secondary">Checkout</h1>
@@ -433,11 +449,18 @@ export default function CheckoutPage() {
               </div>
             </div>
 
+            {validationError && (
+              <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3">
+                {validationError}
+              </p>
+            )}
+
             <button
               type="submit"
+              disabled={isSubmitting}
               className="btn-primary w-full py-4 text-xs uppercase tracking-[0.2em]"
             >
-              Place Order (Demo) · {formatPrice(summary.total)}
+              {isSubmitting ? 'Confirming Order...' : `Place Order (Demo) · ${formatPrice(summary.total)}`}
             </button>
 
             <p className="text-[11px] text-muted flex items-center justify-center gap-1.5 text-center">

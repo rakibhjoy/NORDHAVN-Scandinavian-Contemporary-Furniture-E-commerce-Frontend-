@@ -39,7 +39,7 @@ export default function ProductDetailsPage() {
     currentUser,
   } = useStore();
 
-  const product = products.find((p) => p.slug === slug) || products[0];
+  const product = products.find((p) => p.slug === slug);
 
   const [selectedImg, setSelectedImg] = useState(0);
   const [zoomActive, setZoomActive] = useState(false);
@@ -72,9 +72,24 @@ export default function ProductDetailsPage() {
   }, [product?.id]);
 
   const dynamicPrice = useMemo(
-    () => calculateCustomizedPrice(product, selections),
+    () => (product ? calculateCustomizedPrice(product, selections) : 0),
     [product, selections]
   );
+
+  if (!product) {
+    return (
+      <div className="container-editorial py-20 text-center max-w-xl">
+        <p className="eyebrow mb-2">404 · Catalog</p>
+        <h1 className="font-serif text-3xl sm:text-4xl text-secondary">Piece Not Found</h1>
+        <p className="text-sm text-muted mt-3">
+          The furniture piece you requested may have been archived or moved.
+        </p>
+        <Link to="/shop" className="btn-primary mt-6 text-xs uppercase tracking-widest">
+          Explore Full Catalog
+        </Link>
+      </div>
+    );
+  }
 
   const selectedSizeObj = product.variations?.sizes?.find((s) => s.name === selections.size);
   const productReviews = reviews.filter((r) => r.productId === product.id);
@@ -117,9 +132,9 @@ export default function ProductDetailsPage() {
   };
 
   return (
-    <div className="pb-20">
+    <div className="pb-14">
       {/* Breadcrumb */}
-      <div className="bg-white border-b border-border py-4">
+      <div className="bg-white border-b border-border py-3">
         <div className="container-editorial flex flex-wrap items-center gap-2 text-xs text-muted">
           <Link to="/" className="hover:text-secondary">Home</Link>
           <span>/</span>
@@ -134,7 +149,7 @@ export default function ProductDetailsPage() {
       </div>
 
       {/* Main Product Section */}
-      <section className="container-editorial pt-10">
+      <section className="container-editorial pt-7">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14">
           {/* Left: Gallery & Zoom & Video */}
           <div className="lg:col-span-7 space-y-4">
@@ -413,16 +428,18 @@ export default function ProductDetailsPage() {
                   </div>
 
                   <button
+                    disabled={!product.inStock && !product.madeToOrder}
                     onClick={() => addToCart(product, quantity, selections, true)}
                     className="btn-primary flex-1 py-3.5 text-xs uppercase tracking-[0.18em]"
                   >
                     <ShoppingBag className="w-4 h-4" />
-                    Add to Bag
+                    {product.inStock || product.madeToOrder ? 'Add to Bag' : 'Out of Stock'}
                   </button>
                 </div>
 
                 <div className="grid grid-cols-12 gap-2.5">
                   <button
+                    disabled={!product.inStock && !product.madeToOrder}
                     onClick={handleBuyNow}
                     className="col-span-8 btn-accent py-3 text-xs uppercase tracking-[0.18em]"
                   >
@@ -655,7 +672,7 @@ export default function ProductDetailsPage() {
           <div className="mt-20">
             <p className="eyebrow mb-2">Complete the Space</p>
             <h2 className="font-serif text-3xl text-secondary mb-8">Related Pieces</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
               {relatedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -668,7 +685,7 @@ export default function ProductDetailsPage() {
           <div className="mt-20">
             <p className="eyebrow mb-2">Your Browsing History</p>
             <h2 className="font-serif text-3xl text-secondary mb-8">Recently Viewed</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
               {recentlyViewedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}

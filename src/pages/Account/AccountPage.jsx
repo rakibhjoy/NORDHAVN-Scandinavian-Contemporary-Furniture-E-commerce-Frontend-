@@ -475,7 +475,7 @@ export default function AccountPage() {
                   No pieces saved yet. Tap the heart icon on any product to save it here.
                 </p>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
                   {wishlistedProducts.map((p) => (
                     <ProductCard key={p.id} product={p} />
                   ))}
